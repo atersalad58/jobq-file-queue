@@ -1,0 +1,5 @@
+# jobq configuration
+root: .jobq
+lock_timeout: 10
+max_attempts: 3
+owner: local
