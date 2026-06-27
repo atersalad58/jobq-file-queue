@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BASE_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
+# shellcheck source=../lib/config.sh
+. "$BASE_DIR/lib/config.sh"
+# shellcheck source=../lib/queue.sh
+. "$BASE_DIR/lib/queue.sh"
+
+CONFIG_FILE="${JOBQ_CONFIG:-$BASE_DIR/config/jobq.yml}"
+
+usage() {
+  cat <<'EOF'
+usage: jobq [--config file] <command> [args]
+
+commands:
+  init
+  add <payload>
+  claim [owner]
+  done <id>
+  fail <id>
+  list [pending|claimed|done|failed]
+  status
+EOF
+}
+
+cmd="${1:-}"
+if [ "$cmd" = "--config" ]; then
+  CONFIG_FILE="${2:-}"
+  shift 2 || true
+  cmd="${1:-}"
+fi
+
+if [ -z "$cmd" ]; then
+  usage
+  exit 2
+fi
+
+shift || true
+jobq_load_config "$CONFIG_FILE"
+
+case "$cmd" in
+  init) jobq_init ;;
+  add) jobq_add "$@" ;;
+  claim) jobq_claim "$@" ;;
+  done) jobq_done "$@" ;;
+  fail) jobq_fail "$@" ;;
+  list) jobq_list "$@" ;;
+  status) jobq_status ;;
+  *) usage; exit 2 ;;
+esac
