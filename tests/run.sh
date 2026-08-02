@@ -32,4 +32,17 @@ claimed="$(jobq claim alice)"
 jobq done "$id" >/dev/null
 [ "$(count done)" = "1" ]
 
+second="$(jobq add 'send mail')"
+jobq claim bob >/dev/null
+jobq fail "$second" >/dev/null
+[ "$(count failed)" = "1" ]
+
+if jobq claim carol >/dev/null 2>&1; then
+  printf 'expected empty claim to fail\n' >&2
+  exit 1
+fi
+
+listed="$(jobq list done)"
+[ "$listed" = "$id" ]
+
 printf 'ok\n'
