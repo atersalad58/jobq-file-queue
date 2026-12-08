@@ -39,7 +39,8 @@ owner: local
 ## Caveats
 
 - Not for high contention; claim scans a flat directory.
-- Claimed jobs stay claimed if a worker dies. Requeue manually.
+- Claimed jobs stay claimed if a worker dies.
+- Requeue a stale claim by moving its file back to `pending/`.
 - Payloads are opaque text. This does not validate JSON.
 - No retry counter yet; `max_attempts` is read but unused.
 
